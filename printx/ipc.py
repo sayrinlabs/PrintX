@@ -19,6 +19,8 @@ def forward(path: str, timeout_ms: int = 1500) -> bool:
     s.flush()
     s.waitForBytesWritten(timeout_ms)
     s.disconnectFromServer()
+    if s.state() != QLocalSocket.UnconnectedState:
+        s.waitForDisconnected(timeout_ms)
     return True
 
 
@@ -35,11 +37,29 @@ class IpcServer(QObject):
     def _new(self):
         while self.server.hasPendingConnections():
             sock = self.server.nextPendingConnection()
+            sock.setProperty("buf", b"")
             sock.readyRead.connect(lambda s=sock: self._read(s))
-            sock.disconnected.connect(sock.deleteLater)
+            sock.disconnected.connect(lambda s=sock: self._closed(s))
+            self._read(sock)          # data may already be buffered (e.g. on Windows the client may be gone)
+            if sock.state() == QLocalSocket.UnconnectedState:
+                self._closed(sock)
 
     def _read(self, sock):
-        data = bytes(sock.readAll()).decode("utf-8", "replace")
-        for line in data.splitlines():
-            if line.strip():
-                self.fileReceived.emit(line.strip())
+        buf = (sock.property("buf") or b"") + bytes(sock.readAll())
+        *lines, rest = buf.split(b"\n")
+        sock.setProperty("buf", rest)
+        for line in lines:
+            text = line.decode("utf-8", "replace").strip()
+            if text:
+                self.fileReceived.emit(text)
+
+    def _closed(self, sock):
+        if sock.property("done"):
+            return
+        sock.setProperty("done", True)
+        self._read(sock)
+        rest = (sock.property("buf") or b"").decode("utf-8", "replace").strip()
+        if rest:                                  # last line without a newline
+            self.fileReceived.emit(rest)
+        sock.setProperty("buf", b"")
+        sock.deleteLater()

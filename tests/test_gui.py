@@ -27,6 +27,17 @@ class FakeBLE(PrinterDriver):
         if progress: progress(len(images), len(images))
 
 
+def _move(widget, pos):
+    """Deliver a mouse-move with the left button held. QTest.mouseMove moves the real cursor, which is
+    unreliable on Windows CI, so the event is sent straight to the widget."""
+    from PySide6.QtCore import QEvent, QPointF
+    from PySide6.QtGui import QMouseEvent
+    local = QPointF(pos)
+    ev = QMouseEvent(QEvent.MouseMove, local, QPointF(widget.mapToGlobal(pos)),
+                     Qt.NoButton, Qt.LeftButton, Qt.NoModifier)
+    QApplication.sendEvent(widget, ev)
+
+
 @pytest.fixture(scope="module")
 def app():
     return QApplication.instance() or QApplication([])
@@ -70,14 +81,14 @@ def test_mouse_move_and_resize(app, win):
     r = win.canvas._rect(el); c = r.center()
     x0, y0 = el.x, el.y
     QTest.mousePress(win.canvas, Qt.LeftButton, Qt.NoModifier, c.toPoint())
-    QTest.mouseMove(win.canvas, QPoint(int(c.x()) + 40, int(c.y()) + 8))
+    _move(win.canvas, QPoint(int(c.x()) + 40, int(c.y()) + 8))
     QTest.mouseRelease(win.canvas, Qt.LeftButton, Qt.NoModifier, QPoint(int(c.x()) + 40, int(c.y()) + 8))
     assert el.x > x0 and el.y >= y0
     w0 = el.w
     h = win.canvas._handles(win.canvas._rect(el))[3]           # east handle
     p = h.center().toPoint()
     QTest.mousePress(win.canvas, Qt.LeftButton, Qt.NoModifier, p)
-    QTest.mouseMove(win.canvas, QPoint(p.x() + 24, p.y()))
+    _move(win.canvas, QPoint(p.x() + 24, p.y()))
     QTest.mouseRelease(win.canvas, Qt.LeftButton, Qt.NoModifier, QPoint(p.x() + 24, p.y()))
     assert el.w > w0
 
@@ -138,7 +149,7 @@ def test_ipc_roundtrip(app, tmp_path):
 # ---------------------------------------------------------------- guides, alignment, multi-select
 def _press_move_release(canvas, start, end, mods=Qt.NoModifier):
     QTest.mousePress(canvas, Qt.LeftButton, mods, start)
-    QTest.mouseMove(canvas, end)
+    _move(canvas, end)
     QTest.mouseRelease(canvas, Qt.LeftButton, mods, end)
 
 
@@ -167,7 +178,7 @@ def test_smart_snap_to_label_centre_and_guide(app, win):
     target_x = (win.label.width - el.w) / 2 - 0.25                  # 0.25 mm short of centred
     p1 = QPoint(p0.x() + int(round((target_x - el.x) * c.scale)), p0.y())
     QTest.mousePress(c, Qt.LeftButton, Qt.NoModifier, p0)
-    QTest.mouseMove(c, p1)
+    _move(c, p1)
     assert ("v", win.label.width / 2) in c._smart_lines              # magenta guide shown while dragging
     QTest.mouseRelease(c, Qt.LeftButton, Qt.NoModifier, p1)
     assert el.x == pytest.approx(15.0)
@@ -181,7 +192,7 @@ def test_smart_snap_to_label_centre_and_guide(app, win):
     win.label.guides.clear(); c.smart = True; el.x = 3.0; c.refresh()
     r = c._rect(el); p0 = r.center().toPoint()
     QTest.mousePress(c, Qt.LeftButton, Qt.NoModifier, p0)
-    QTest.mouseMove(c, QPoint(p0.x() + 1, p0.y()))
+    _move(c, QPoint(p0.x() + 1, p0.y()))
     QTest.mouseRelease(c, Qt.LeftButton, Qt.NoModifier, QPoint(p0.x() + 1, p0.y()))
 
 
