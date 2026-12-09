@@ -39,7 +39,7 @@ Download from the **[Releases](../../releases)** page (each file is listed in `S
 | System | File | How |
 |---|---|---|
 | Windows 10/11 | `PrintX-Setup-x.y.z.exe` | run it - installs to Program Files, Start menu, desktop icon, `.printx` files, uninstaller. A newer setup installs over an older one; settings are kept. |
-| macOS 12+ (Apple silicon) | `PrintX-x.y.z-macOS.dmg` | open it and drag **Sayrin PrintX** to **Applications**. The first time, right-click > Open (the app is not notarised yet). |
+| macOS 14+ (Apple silicon) | `PrintX-x.y.z-macOS.dmg` | open it and drag **Sayrin PrintX** to **Applications**. The first time, right-click > Open (the app is not notarised yet). |
 | Linux (x86-64) | `Sayrin_PrintX-x.y.z-x86_64.AppImage` | make it executable and double-click. For a menu entry: `./install-printx-linux.sh Sayrin_PrintX-*.AppImage` |
 
 **No internet on the target computer?** Use `PrintX-x.y.z-windows-offline.zip` (also `-linux-` and `-macos-`):
@@ -49,7 +49,7 @@ start it straight from the folder with `PrintX.cmd` / `./printx.sh`. Build it yo
 `python tools/build_offline.py windows|linux|macos` (needs internet once, and `uv` to build for another system).
 
 Close the phone app first - a printer can only be connected to one device at a time.
-Bluetooth: Windows 10+, macOS 12+ (allow Bluetooth when asked), Linux with BlueZ.
+Bluetooth: Windows 10+, macOS 14+ (allow Bluetooth when asked), Linux with BlueZ.
 
 ### Run from source
 

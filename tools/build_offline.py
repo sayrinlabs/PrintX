@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -56,7 +57,10 @@ def install_libs(site: Path, uv_platform: str, target: str):
             sys.exit("cross-building needs uv:  pip install uv")
         cmd = [sys.executable, "-m", "pip", "install", "--quiet", "--target", str(site), "--no-compile", "-r", req]
     print("installing libraries:", " ".join(cmd[1:4]), "...")
-    subprocess.run(cmd, check=True)
+    env = dict(os.environ)
+    if target == "macos":
+        env.setdefault("MACOSX_DEPLOYMENT_TARGET", "14.0")     # PySide6 ships macOS 14+ wheels only
+    subprocess.run(cmd, check=True, env=env)
 
 
 def build(target: str) -> Path:

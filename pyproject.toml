@@ -23,7 +23,7 @@ dependencies = [
 Homepage = "https://sayrin.com"
 
 [project.optional-dependencies]
-dev = ["pytest", "pyinstaller"]
+dev = ["pytest", "pyinstaller", "numpy"]
 
 [project.gui-scripts]
 printx = "printx.__main__:main"
