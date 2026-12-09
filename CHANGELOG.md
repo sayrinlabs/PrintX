@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.8
+- macOS: labels printed over Bluetooth no longer come out cut off. macOS sent the image rows faster than the
+  printer could take them; rows are now sent as acknowledged writes on macOS (a little slower, nothing lost).
+  `PRINTX_BLE_PACED=1` / `0` forces this on or off on any system.
+- README: how to open the app the first time on current macOS (Privacy & Security > Open Anyway).
+- Licence headers on the test files.
+
 ## 0.0.7
 - Offline packages (Windows, Linux, macOS): a portable Python 3.12 with every library already installed
   (PySide6, Pillow, qrcode, python-barcode, bleak incl. the Windows Bluetooth parts) and the PrintX source

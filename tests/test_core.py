@@ -262,7 +262,7 @@ def test_guides_roundtrip_and_validation():
 
 def test_version():
     import printx
-    assert printx.__version__ == "0.0.7"
+    assert printx.__version__ == "0.0.8"
     assert printx.AUTHOR == "Sayrin Labs" and printx.EMAIL == "info@sayrin.com"
 
 
@@ -311,3 +311,31 @@ def test_hostile_files_are_refused(tmp_path):
         load_document(p)
     e = Element.new("image", 40, 12); e.image_b64 = base64.b64encode(buf.getvalue()).decode()
     assert render_element(e, 300).size == (236, 71) or True     # refused image renders as an empty frame
+
+
+def test_niimbot_paced_rows_on_macos(monkeypatch):
+    """On macOS every row must be an acknowledged write, otherwise rows are dropped and labels come out cut."""
+    import asyncio
+    from printx.drivers import niimbot as N
+    writes = []
+
+    class FakeClient:
+        is_connected = True
+        async def write_gatt_char(self, uuid, data, response=True):
+            writes.append((data[2], response))
+            if data[2] == N.CMD_PRINT_STATUS:                       # pretend the label is finished
+                drv._job.update(page=100, feed=100)
+
+    async def no_sleep(_):
+        return None
+    monkeypatch.setattr(N.asyncio, "sleep", no_sleep)
+    bits = N.to_head_rows(render_label(sample_label(), variables={"kod": "1"}), D11H)
+    for platform, expect_paced in (("darwin", True), ("win32", False), ("linux", False)):
+        monkeypatch.setattr(N.sys, "platform", platform)
+        monkeypatch.delenv("PRINTX_BLE_PACED", raising=False)
+        drv = N.NiimbotDriver(); drv._client = FakeClient(); writes.clear()
+        asyncio.run(drv.print([bits], PrintOptions()))
+        rows = [r for c, r in writes if c in (N.CMD_ROW_BITMAP, N.CMD_ROW_INDEXED, N.CMD_ROW_EMPTY)]
+        assert len(rows) == 472 and all(rows) == expect_paced and (any(rows) == expect_paced)
+    monkeypatch.setenv("PRINTX_BLE_PACED", "1")
+    assert N.paced_rows()

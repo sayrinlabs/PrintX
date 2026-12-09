@@ -9,7 +9,9 @@ and the "connect" packet is prefixed with an extra 0x03 byte.
 from __future__ import annotations
 
 import asyncio
+import os
 import struct
+import sys
 from typing import Callable, NamedTuple
 
 from PIL import Image
@@ -32,6 +34,17 @@ CMD_ROW_EMPTY, CMD_ROW_INDEXED, CMD_ROW_BITMAP = 0x84, 0x83, 0x85
 CMD_PAGE_END, CMD_PRINT_END = 0xE3, 0xF3
 RESP_PRINT_STATUS, RESP_ERROR, RESP_BATTERY = 0xB3, 0xDB, 0x4A
 INFO_BATTERY = 0x0A
+
+
+def paced_rows() -> bool:
+    """Send bitmap rows as acknowledged writes (slower, but nothing is lost).
+    macOS keeps a short Bluetooth connection interval and pushes unacknowledged writes faster than the
+    printer can take them, so rows get dropped and the label comes out cut off. Windows and Linux are fine
+    with fast writes. Override with the environment variable PRINTX_BLE_PACED=1 / 0."""
+    env = os.environ.get("PRINTX_BLE_PACED")
+    if env in ("0", "1"):
+        return env == "1"
+    return sys.platform == "darwin"
 
 
 def model_for(name: str):
@@ -248,12 +261,16 @@ class NiimbotDriver(PrinterDriver):
     async def print(self, images: list, opts: PrintOptions, progress=None) -> None:
         self._lock = self._lock or asyncio.Lock()
         density = max(1, min(5, opts.density))
+        paced = paced_rows() if opts.extra.get("paced") is None else bool(opts.extra["paced"])
         async with self._lock:
             for n, bits in enumerate(images, 1):
                 self._job.update(page=0, feed=0, error=None)
                 for st in page_steps(bits, density):
-                    await self._write(st.data, st.response)
-                    await asyncio.sleep(st.delay)
+                    if paced and not st.response:
+                        await self._write(st.data, True)         # waits for the printer's acknowledgement
+                    else:
+                        await self._write(st.data, st.response)
+                        await asyncio.sleep(st.delay)
                 for _ in range(40):                                       # wait until the label is out
                     await self._write(packet(CMD_PRINT_STATUS, b"\x01"))
                     await asyncio.sleep(0.4)

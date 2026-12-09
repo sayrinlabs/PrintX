@@ -39,7 +39,7 @@ Download from the **[Releases](../../releases)** page (each file is listed in `S
 | System | File | How |
 |---|---|---|
 | Windows 10/11 | `PrintX-Setup-x.y.z.exe` | run it - installs to Program Files, Start menu, desktop icon, `.printx` files, uninstaller. A newer setup installs over an older one; settings are kept. |
-| macOS 14+ (Apple silicon) | `PrintX-x.y.z-macOS.dmg` | open it and drag **Sayrin PrintX** to **Applications**. The first time, right-click > Open (the app is not notarised yet). |
+| macOS 14+ (Apple silicon) | `PrintX-x.y.z-macOS.dmg` | open it and drag **Sayrin PrintX** to **Applications**. The app is not notarised yet: the first time macOS blocks it - open *System Settings > Privacy & Security* and press **Open Anyway** (or run `xattr -dr com.apple.quarantine "/Applications/Sayrin PrintX.app"`). Allow Bluetooth when asked. |
 | Linux (x86-64) | `Sayrin_PrintX-x.y.z-x86_64.AppImage` | make it executable and double-click. For a menu entry: `./install-printx-linux.sh Sayrin_PrintX-*.AppImage` |
 
 **No internet on the target computer?** Use `PrintX-x.y.z-windows-offline.zip` (also `-linux-` and `-macos-`):
