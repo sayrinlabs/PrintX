@@ -135,21 +135,26 @@ def test_external_payload_and_images(app, win, tmp_path):
 
 
 def test_ipc_roundtrip(app, tmp_path):
+    """`printx --open FILE` from a second process hands FILE to the running window."""
+    import subprocess, sys
+    from pathlib import Path
     from printx import ipc
     got = []
     s = ipc.IpcServer(); s.fileReceived.connect(got.append)
-    assert s.ok
-    # the sender is another process in real use, so send from another thread while this one runs events
-    import threading
-    sent = []
-    t = threading.Thread(target=lambda: sent.append(ipc.forward("/tmp/x.json", 5000)))
-    t.start()
-    assert wait(app, lambda: got, 10) and got == ["/tmp/x.json"]
-    t.join(10)
-    assert sent == [True]
+    assert s.ok, s.server.errorString()
+    root = str(Path(__file__).resolve().parent.parent)
+    code = ("import sys; sys.path.insert(0, sys.argv[1]);"
+            "from PySide6.QtCore import QCoreApplication; a = QCoreApplication([]);"
+            "from printx import ipc; print(ipc.forward(sys.argv[2], 5000))")
+    p = subprocess.Popen([sys.executable, "-c", code, root, "C:/x/a b.json"], stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True)
+    ok = wait(app, lambda: got or p.poll() is not None and not (app.processEvents() or False) and got, 15)
+    wait(app, lambda: got, 3)
+    out, err = p.communicate(timeout=15)
     s.server.close()
     s.deleteLater()
     app.processEvents()
+    assert got == ["C:/x/a b.json"], f"sender said {out.strip()!r} {err.strip()[-300:]!r}"
 
 
 # ---------------------------------------------------------------- guides, alignment, multi-select
