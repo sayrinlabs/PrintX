@@ -18,6 +18,8 @@ def forward(path: str, timeout_ms: int = 1500) -> bool:
     s.write(path.encode("utf-8") + b"\n")
     s.flush()
     s.waitForBytesWritten(timeout_ms)
+    # wait until the running window confirms it read the path; closing earlier can drop the data on Windows
+    s.waitForReadyRead(timeout_ms)
     s.disconnectFromServer()
     if s.state() != QLocalSocket.UnconnectedState:
         s.waitForDisconnected(timeout_ms)
@@ -40,9 +42,8 @@ class IpcServer(QObject):
             sock.setProperty("buf", b"")
             sock.readyRead.connect(lambda s=sock: self._read(s))
             sock.disconnected.connect(lambda s=sock: self._closed(s))
-            self._read(sock)          # data may already be buffered (e.g. on Windows the client may be gone)
-            if sock.state() == QLocalSocket.UnconnectedState:
-                self._closed(sock)
+            if sock.bytesAvailable():
+                self._read(sock)
 
     def _read(self, sock):
         buf = (sock.property("buf") or b"") + bytes(sock.readAll())
@@ -51,10 +52,16 @@ class IpcServer(QObject):
         for line in lines:
             text = line.decode("utf-8", "replace").strip()
             if text:
+                if sock.state() == QLocalSocket.ConnectedState:
+                    sock.write(b"ok\n")          # acknowledge, so the sender may close
+                    sock.flush()
                 self.fileReceived.emit(text)
 
     def _closed(self, sock):
-        if sock.property("done"):
+        try:
+            if sock.property("done"):
+                return
+        except RuntimeError:                      # socket already deleted (application closing)
             return
         sock.setProperty("done", True)
         self._read(sock)
