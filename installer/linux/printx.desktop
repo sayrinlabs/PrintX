@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Sayrin PrintX
+GenericName=Label editor
+Comment=Label editor and Bluetooth label printer manager
+Exec=PrintX %f
+Icon=sayrin-printx
+Categories=Office;Graphics;
+MimeType=application/x-printx-label;
+Terminal=false
+StartupWMClass=PrintX

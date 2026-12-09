@@ -1,0 +1,20 @@
+Sayrin PrintX - internetsiz paket / offline package
+===================================================
+
+Bu klasörde PrintX'in çalışması için gereken her şey var: kendi Python'u (python/) ve tüm kütüphaneler
+önceden kurulu. PrintX'in kaynak kodu derlenmemiştir, app/printx/ içinde açık .py dosyaları olarak durur.
+İnternet bağlantısı gerekmez.
+
+Windows
+  Kur.cmd     -> kullanıcı klasörüne kurar, masaüstü + Başlat menüsü kısayolu, .printx dosyaları (yönetici gerekmez)
+  PrintX.cmd  -> kurmadan, bu klasörden çalıştırır
+  Kaldir.cmd  -> kurulan sürümü kaldırır (ayarlar silinmez)
+  Yeni sürüm: yeni paketin Kur.cmd dosyasını çalıştır, eskisinin üstüne yazar.
+
+Linux / macOS
+  ./install.sh   (kaldırmak: ./install.sh --remove)      kurmadan: ./printx.sh
+
+Everything PrintX needs is in this folder: its own Python (python/) with all libraries pre-installed.
+The PrintX source code is not compiled - it is in app/printx/ as plain .py files. No internet needed.
+
+Sayrin Labs - https://sayrin.com - info@sayrin.com - Apache-2.0 (see LICENSE and NOTICE)

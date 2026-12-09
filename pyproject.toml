@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sayrin-printx"
+version = "0.0.7"
+description = "Open-source label editor and Bluetooth label printer manager (Windows, macOS, Linux)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Sayrin Labs", email = "info@sayrin.com" }]
+keywords = ["label printer", "niimbot", "bluetooth", "barcode", "qr", "label editor"]
+dependencies = [
+    "PySide6>=6.5",
+    "Pillow>=10.1",
+    "qrcode>=7.4",
+    "python-barcode>=0.15",
+    "bleak>=0.21",
+]
+
+[project.urls]
+Homepage = "https://sayrin.com"
+
+[project.optional-dependencies]
+dev = ["pytest", "pyinstaller"]
+
+[project.gui-scripts]
+printx = "printx.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["printx*"]
+
+[tool.setuptools.package-data]
+printx = ["assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

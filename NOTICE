@@ -1,0 +1,24 @@
+Sayrin PrintX
+Copyright 2026 Sayrin Labs - https://sayrin.com - info@sayrin.com
+
+This product was originally developed by Sayrin Labs.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Under section 4(d) of the license, any redistribution or derivative work must keep
+this NOTICE file (or show its attribution notices in the documentation or in the
+program's "About" screen).
+
+Trademarks: "Sayrin", "Sayrin PrintX" and the Sayrin logo are trademarks of Sayrin Labs.
+The license does not grant permission to use them (section 6). Forks must use another name.
+
+"Niimbot" and printer model names belong to their owners and are used only to describe
+compatibility. This project is not affiliated with or endorsed by Niimbot.
+Niimbot Bluetooth protocol support is based on public community reverse-engineering work,
+in particular the NiimBlue project (https://github.com/MultiMote/niimblue). No vendor code is included.
+
+Third-party libraries (each under its own license):
+  PySide6 / Qt for Python  LGPL-3.0 (used as a separate, dynamically loaded library)
+  Pillow                   MIT-CMU (HPND)
+  qrcode                   BSD
+  python-barcode           MIT
+  bleak                    MIT

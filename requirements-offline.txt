@@ -1,0 +1,7 @@
+# Libraries bundled into the offline packages (tools/build_offline.py). Pinned so every offline package is
+# reproducible. PySide6-Essentials has every Qt module PrintX uses and is much smaller than full PySide6.
+PySide6-Essentials==6.12.0
+Pillow==12.3.0
+qrcode==8.2
+python-barcode==0.16.1
+bleak==3.0.2
