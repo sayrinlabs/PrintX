@@ -139,8 +139,14 @@ def test_ipc_roundtrip(app, tmp_path):
     got = []
     s = ipc.IpcServer(); s.fileReceived.connect(got.append)
     assert s.ok
-    assert ipc.forward("/tmp/x.json")
-    assert wait(app, lambda: got) and got == ["/tmp/x.json"]
+    # the sender is another process in real use, so send from another thread while this one runs events
+    import threading
+    sent = []
+    t = threading.Thread(target=lambda: sent.append(ipc.forward("/tmp/x.json", 5000)))
+    t.start()
+    assert wait(app, lambda: got, 10) and got == ["/tmp/x.json"]
+    t.join(10)
+    assert sent == [True]
     s.server.close()
     s.deleteLater()
     app.processEvents()
@@ -173,7 +179,9 @@ def test_guides_from_ruler_and_delete(app, win):
 def test_smart_snap_to_label_centre_and_guide(app, win):
     win.add_element("rect")
     c = win.canvas; el = win.label.elements[0]
-    el.x, el.y, el.w, el.h = 3, 2, 10, 4; c.refresh()
+    el.x, el.y, el.w, el.h = 3, 2, 10, 4
+    c.set_scale(10)                     # fixed zoom: snap distance is 7 px = 0.7 mm whatever the window size
+    c.refresh()
     r = c._rect(el); p0 = r.center().toPoint()
     target_x = (win.label.width - el.w) / 2 - 0.25                  # 0.25 mm short of centred
     p1 = QPoint(p0.x() + int(round((target_x - el.x) * c.scale)), p0.y())
