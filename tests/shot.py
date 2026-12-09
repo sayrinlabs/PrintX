@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sayrin Labs - info@sayrin.com
 import os, sys, time
 os.environ["QT_QPA_PLATFORM"] = "offscreen"; os.environ["PRINTX_LANG"] = sys.argv[2] if len(sys.argv) > 2 else "en"
 sys.path.insert(0, "tests")

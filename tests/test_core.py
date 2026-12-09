@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sayrin Labs - info@sayrin.com
 import base64
 import io
 import struct
